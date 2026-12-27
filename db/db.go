@@ -11,6 +11,10 @@ import (
 
 var db *gorm.DB
 
+func example() {
+fmt.Println("Hello")
+}
+
 func Connect() {
 	username := os.Getenv("db_user")
 	password := os.Getenv("db_pass")
