@@ -26,6 +26,7 @@ jobs:
         with:
           name: test-report-${{ env.APP_NAME }}-${{ github.run_number }}
           path: test-report-${{ env.APP_NAME }}-${{ github.run_number }}.json
+
   build:
     needs: test
     runs-on: ubuntu-latest
@@ -46,3 +47,18 @@ jobs:
         with:
           name: go-application-${{ env.APP_NAME }}-${{ github.run_number }}
           path: ${{ env.APP_NAME }}-${{ github.run_number }}
+  deploy_test:
+    needs: build 
+    runs-on: ubuntu-latest 
+    environment: test
+    steps:
+      - name: Deploy to test 
+        run: echo "Deploying to test server"
+  deploy_prod:
+    needs: deploy_test 
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Deploy to prod 
+        run: echo "Deploying to prod server"
