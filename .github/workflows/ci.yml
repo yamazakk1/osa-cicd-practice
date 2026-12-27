@@ -47,18 +47,41 @@ jobs:
         with:
           name: go-application-${{ env.APP_NAME }}-${{ github.run_number }}
           path: ${{ env.APP_NAME }}-${{ github.run_number }}
-  deploy_test:
-    needs: build 
-    runs-on: ubuntu-latest 
-    environment: test
-    steps:
-      - name: Deploy to test 
-        run: echo "Deploying to test server"
-  deploy_prod:
-    needs: deploy_test 
-    if: github.ref == 'refs/heads/main'
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
-    environment: prod
+
+    strategy:
+      matrix:
+        target: ${{ fromJSON(github.ref == 'refs/heads/main' && '["dev","test","prod"]' || '["dev","test"]') }}
+
+    environment: ${{ matrix.target }}
+
     steps:
-      - name: Deploy to prod 
-        run: echo "Deploying to prod server"
+    - name: Deploy
+      run: echo "Deploying to ${{ matrix.target }}"
+
+  notify:
+    needs: [test, build, deploy_test, deploy_prod]
+    if: always() && (failure() || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Send email
+      uses: dawidd6/action-send-mail@v23
+      with:
+        server_address: smtp.gmail.com
+        server_port: 465
+        secure: true
+        username: ${{ secrets.MAIL_USERNAME }}
+        password: ${{ secrets.MAIL_PASSWORD }}
+        to: ${{ secrets.MAIL_USERNAME }}
+        from: ${{ secrets.MAIL_USERNAME }}
+        subject: "CI - ${{ github.ref_name }} - #${{ github.run_number }}"
+        body: |
+          Repository: ${{ github.repository }}
+          Branch: ${{ github.ref_name }}
+          Tests: ${{ needs.test.result }}
+          Build: ${{ needs.build.result }}
+          Production: ${{ needs.deploy_prod.result }}
+          ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
