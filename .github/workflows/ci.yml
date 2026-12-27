@@ -1,11 +1,24 @@
-name: My First CI
+name: Build Go project
 
 on: push
 
 jobs:
-  hello:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Say hello
-        run: echo "Hello, World!"
+      - name: Get repository
+        uses: actions/checkout@v7
+
+      - name: Install Go 
+        uses: actions/setup-go@v7
+        with: 
+          go-version-file: go.mod
+
+      - name: Build application
+        run: go build -o app .
+
+      - name: Upload Go build file 
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-application
+          path: app
