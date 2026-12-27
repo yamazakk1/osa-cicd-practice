@@ -33,6 +33,9 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
     - name: Checkout
       uses: actions/checkout@v7
@@ -44,6 +47,12 @@ jobs:
 
     - name: Run linter
       uses: golangci/golangci-lint-action@v9
+    
+    - name: Publish Code Quality
+      if: ${{ always() && hashFiles('golangci.sarif') != '' }}
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: golangci.sarif
 
   build:
     needs: [test,lint]
