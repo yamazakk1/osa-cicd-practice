@@ -47,16 +47,15 @@ jobs:
         with:
           name: go-application-${{ env.APP_NAME }}-${{ github.run_number }}
           path: ${{ env.APP_NAME }}-${{ github.run_number }}
+
   deploy:
     needs: build
-    runs-on: ubuntu-latest
 
     strategy:
       matrix:
         target: ${{ fromJSON(github.ref == 'refs/heads/main' && '["dev","test","prod"]' || '["dev","test"]') }}
 
-    environment: ${{ matrix.target }}
+    uses: ./.github/workflows/deploy.yml
+    with:
+      target: ${{ matrix.target }}
 
-    steps:
-    - name: Deploy
-      run: echo "Deploying to ${{ matrix.target }}"
