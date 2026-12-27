@@ -1,13 +1,13 @@
 package main
 
 import (
-	"go-app/controllers"
 	"fmt"
 	"github.com/gorilla/mux"
 	log "github.com/sirupsen/logrus"
+	"go-app/controllers"
+	"go-app/db"
 	"net/http"
 )
-
 
 var LogPath = func(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -17,6 +17,7 @@ var LogPath = func(next http.Handler) http.Handler {
 }
 
 func main() {
+	db.Connect()
 	router := mux.NewRouter()
 
 	router.HandleFunc("/notes", controllers.NoteQuery).Methods(http.MethodGet, http.MethodOptions)
