@@ -13,7 +13,7 @@ import (
 func HandleBadRequest(w http.ResponseWriter, err error) {
 	log.Error(err)
 	w.WriteHeader(http.StatusBadRequest)
-	Respond(w, Message(false, err.Error()))
+	   Respond(w, Message(false, err.Error()))
 }
 
 // 401
@@ -26,13 +26,14 @@ func HandleUnauthorized(w http.ResponseWriter, err error) {
 // 403
 func HandleForbidden(w http.ResponseWriter, err error) {
 	log.Warn(err)
-	w.WriteHeader(http.StatusForbidden)
+		w.WriteHeader(http.StatusForbidden)
 	Respond(w, Message(false, err.Error()))
 }
 
 // 404
 func HandleNotFound(w http.ResponseWriter) {
-	log.Info("Not found")
+	log.Info(
+		"Not found")
 	w.WriteHeader(http.StatusNotFound)
 	Respond(w, Message(false, "not found"))
 }
