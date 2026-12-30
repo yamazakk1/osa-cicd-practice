@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Run tests
+        run: go test ./...
+      - name: Build Linux binary
+        run: go build -o "my-server-${VERSION}-linux-amd64" .
+        env:
+          GOOS: linux
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+      - name: Generate Release Notes from commits
+        run: |
+          previous_tag=$(git describe --tags --match 'v*' --abbrev=0 HEAD^ 2>/dev/null || true)
+          printf '# Release %s\n\n' "$VERSION" > release-notes.md
+          if [ -n "$previous_tag" ]; then
+            git log --format='- %s (%h)' "$previous_tag..HEAD" >> release-notes.md
+          else
+            git log --format='- %s (%h)' HEAD >> release-notes.md
+          fi
+      - name: Publish GitHub Release
+        run: |
+          gh release create "$VERSION" "my-server-${VERSION}-linux-amd64" release-notes.md \
+            --verify-tag --title "$VERSION" --notes-file release-notes.md
+          printf '## Release %s\n\n' "$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          gh release view "$VERSION" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"
