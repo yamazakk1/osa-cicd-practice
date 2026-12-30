@@ -2,11 +2,12 @@ package db
 
 import (
 	"fmt"
+	"go-app/models"
+	"os"
+
 	"github.com/jinzhu/gorm"
 	_ "github.com/jinzhu/gorm/dialects/postgres"
 	log "github.com/sirupsen/logrus"
-	"go-app/models"
-	"os"
 )
 
 var db *gorm.DB

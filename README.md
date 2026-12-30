@@ -1,5 +1,12 @@
 # Go Application
 
+[Документация на GitHub Pages](https://yamazakk1.github.io/osa-cicd-practice/) · [Релизы](https://github.com/yamazakk1/osa-cicd-practice/releases)
+
+Документация собирается из `website/` через Docusaurus. Для первой публикации
+выберите Settings → Pages → Source → GitHub Actions.
+Релиз создаётся при отправке тега `v*`, например `v1.0.0`, с Release Notes по коммитам
+и готовым Linux-бинарником. Подробнее: [CI/CD](CI.md).
+
 Сервис для работы с заметками на языке Go
 
 ## Стек технологий

@@ -4,11 +4,73 @@ on:
   push:
   pull_request:
     branches: [main]
+  schedule:
+    
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
 
 env:
   APP_NAME: my-server
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          base: ${{ github.ref }}
+          filters: |
+            app:
+              - '**/*.go'
+              - 'go.mod'
+              - 'go.sum'
+              - '.golangci.yml'
+              - '.github/workflows/**'
+
+  sast:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run gosec
+        uses: securego/gosec@v2.31.0
+        with:
+          args: -fmt=json -out=gosec-report.json ./...
+      - name: Upload SAST report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gosec-report
+          path: gosec-report.json
+
+  secrets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks
+        run: >-
+          docker run --rm -v "$PWD:/repo"
+          ghcr.io/gitleaks/gitleaks:v8.24.2
+          git /repo --redact --report-format json --report-path /repo/gitleaks-report.json
+      - name: Upload secret detection report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -33,6 +95,9 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
     - name: Checkout
       uses: actions/checkout@v7
@@ -44,9 +109,16 @@ jobs:
 
     - name: Run linter
       uses: golangci/golangci-lint-action@v9
+    
+    - name: Publish Code Quality
+      if: ${{ always() && hashFiles('golangci.sarif') != '' }}
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: golangci.sarif
 
   build:
-    needs: [test,lint]
+    needs: [changes,test,lint,sast,secrets]
+    if: needs.changes.outputs.app == 'true' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Get repository
@@ -68,7 +140,10 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name == 'push'
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) &&
+      vars.DISABLE_DEPLOY != 'true'
     strategy:
       matrix:
         target: ${{ fromJSON(github.ref == 'refs/heads/main' && '["dev","test","prod"]' || '["dev","test"]') }}

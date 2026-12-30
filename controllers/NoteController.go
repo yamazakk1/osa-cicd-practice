@@ -1,13 +1,14 @@
 package controllers
 
 import (
+	"encoding/json"
 	"go-app/db"
 	"go-app/models"
 	u "go-app/utils"
-	"encoding/json"
+	"net/http"
+
 	"github.com/gorilla/mux"
 	"github.com/jinzhu/gorm"
-	"net/http"
 )
 
 var NoteCreate = func(w http.ResponseWriter, r *http.Request) {
