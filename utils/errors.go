@@ -13,7 +13,7 @@ import (
 func HandleBadRequest(w http.ResponseWriter, err error) {
 	log.Error(err)
 	w.WriteHeader(http.StatusBadRequest)
-	   Respond(w, Message(false, err.Error()))
+	Respond(w, Message(false, err.Error()))
 }
 
 // 401
