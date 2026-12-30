@@ -2,4 +2,5 @@ website/node_modules/
 website/build/
 website/.docusaurus/
 .npm-cache/
+.go-build-cache/
 
