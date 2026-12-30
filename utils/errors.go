@@ -5,8 +5,9 @@ package utils
 */
 
 import (
-	log "github.com/sirupsen/logrus"
 	"net/http"
+
+	log "github.com/sirupsen/logrus"
 )
 
 // 400
@@ -26,14 +27,13 @@ func HandleUnauthorized(w http.ResponseWriter, err error) {
 // 403
 func HandleForbidden(w http.ResponseWriter, err error) {
 	log.Warn(err)
-		w.WriteHeader(http.StatusForbidden)
+	w.WriteHeader(http.StatusForbidden)
 	Respond(w, Message(false, err.Error()))
 }
 
 // 404
 func HandleNotFound(w http.ResponseWriter) {
-	log.Info(
-		"Not found")
+	log.Info("Not found")
 	w.WriteHeader(http.StatusNotFound)
 	Respond(w, Message(false, "not found"))
 }

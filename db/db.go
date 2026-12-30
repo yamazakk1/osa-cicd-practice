@@ -12,7 +12,6 @@ import (
 
 var db *gorm.DB
 
-
 func Connect() {
 	username := os.Getenv("db_user")
 	password := os.Getenv("db_pass")
